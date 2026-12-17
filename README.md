@@ -42,7 +42,7 @@ semántica Siemens ni compila en TIA Portal.
    cargo test
    ```
 
-   Resultado esperado: 46 pruebas en verde (42 unitarias + 4 de integración stdio).
+   Resultado esperado: 47 pruebas en verde (42 unitarias + 1 golden + 4 de integración stdio).
 
 6. El binario queda en `target\release\opentia-mcp.exe`.
 
@@ -124,5 +124,7 @@ PREFLIGHT_FASE0.md            inventario de la Fase 0 (parcial)
 
 - Fase 1 (documental): aprobada con capacidades diferidas/bloqueadas.
 - Fase 2 (offline): implementada y verificada localmente.
+- La gramática local `scl_subset_v1` está aprobada por el propietario; los golden
+  tests fijan su comportamiento del parser, no semántica Siemens.
 - Pendiente: integración con Windows/TIA/PLCSIM, mutaciones, broker de
-  producción, golden vectors de AUTH-1, re-review independiente. Ver el plan.
+  producción, golden vectors completos de AUTH-1 y re-review independiente. Ver el plan.

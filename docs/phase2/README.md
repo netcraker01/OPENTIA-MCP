@@ -117,7 +117,7 @@ cargo build --offline
 cargo test  --offline
 ```
 
-Resultado local: **46 tests pasan** (42 unitarios + 4 de integración stdio).
+Resultado local: **47 tests pasan** (42 unitarios + 1 golden de gramática + 4 de integración stdio).
 Los tests de integración lanzan el binario real, hablan JSON-RPC por pipes y
 comprueban que `stdout` es JSON-RPC puro, que solo se anuncian las dos
 herramientas, el mapeo de `isError`, el manejo de contenido no confiable y que
@@ -148,15 +148,17 @@ Cubiertos en esta iteración:
   - **No son golden vectors del perfil completo**: faltan campos por método,
     números (el perfil los rechaza), vectores de Unicode normalizado y casos
     negativos de expiración/replay. El perfil sigue siendo candidato.
-- **Gramática `scl_subset_v1`**: borrador en `docs/phase1/scl-subset-v1-grammar.md`,
-  pendiente de aprobación del propietario.
+- **Gramática `scl_subset_v1`**: aprobada explícitamente por el propietario el
+  2026-12-17; contrato local congelado en `docs/phase1/scl-subset-v1-grammar.md`.
+  Un golden test ejecuta los casos de `tests/vectors/scl_subset_v1/golden.json`.
+  Esto no afirma semántica Siemens ni habilita integración/mutaciones.
 - **Roles y ACL**: borrador en `docs/phase1/roles-acl-matrix.md`, pendiente de
   aprobación del propietario y de asignación nominal.
 - **Journal y restore por método**: diseño en `docs/phase1/journal-restore-design.md`,
   pendiente de aprobación. No habilita mutaciones.
-- **Golden tests** del parser y del motor: los de la suite y el fuzzing cubren
-  invariantes, no la gramática aprobada. Los golden tests de la gramática
-  dependen de su aprobación.
+- **Golden tests de gramática**: 15 casos aceptados/rechazados/no soportados.
+  Los golden tests del perfil AUTH-1 completo siguen pendientes de fijar campos
+  y política por método.
 - **Re-auditoría del watchdog**: hecha por revisor independiente (ver
   `docs/phase1/security-and-authority.md`): **APROBADO CON OBSERVACIONES**, sin
   high ni med. Las dos observaciones low se corrigieron y el script se volvió a
@@ -178,7 +180,7 @@ Cubiertos en esta iteración:
   EOF producía un rango que terminaba en `len + 1`. Ahora los diagnósticos de EOF
   no llevan rango.
 - **MSRV verificada**: `rust-version = "1.88"`. Compilado y probado con rustc
-  1.88.0 (`cargo +1.88 test --offline`): 46 pruebas pasan, sin cambios de código.
+  1.88.0 (`cargo +1.88 test --offline`): 47 pruebas pasan, sin cambios de código.
   Además de la versión mínima, el código también se probó con rustc 1.100.
 - El parser local **no** afirma compilación TIA ni validación semántica Siemens;
   `syntax_valid=true` solo significa que el parser aceptó la sintaxis reconocida.

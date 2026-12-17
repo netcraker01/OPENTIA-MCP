@@ -1,0 +1,122 @@
+[
+  {
+    "id": "valid-function-block-and-vars",
+    "source": "FUNCTION_BLOCK FB\nVAR_INPUT\n x : BOOL;\nEND_VAR\nVAR\n y : INT := 2;\nEND_VAR\ny := y + 1;\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "valid-function-with-required-return-type",
+    "source": "FUNCTION F : INT\nVAR_INPUT\n x : INT;\nEND_VAR\nF := x + 1;\nEND_FUNCTION\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "valid-if-elsif-else-and-precedence",
+    "source": "FUNCTION_BLOCK FB\nVAR\n x : BOOL;\n a : INT;\nEND_VAR\nIF x AND NOT x THEN a := 1; ELSIF a >= 2 OR x THEN a := 2; ELSE a := 3; END_IF;\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "valid-call-as-standalone-statement",
+    "source": "FUNCTION_BLOCK FB\nF(x, 2);\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "valid-member-and-index-selectors",
+    "source": "FUNCTION_BLOCK FB\nVAR\n x : INT;\nEND_VAR\nx := record.member[index];\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "valid-nested-comments-and-escaped-string",
+    "source": "FUNCTION_BLOCK FB\n(* outer (* nested *) comment *)\nVAR\n s : STRING := 'it''s data';\nEND_VAR\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "valid-crlf-is-preserved",
+    "source": "FUNCTION_BLOCK FB\r\nVAR\r\n x : BOOL;\r\nEND_VAR\r\nEND_FUNCTION_BLOCK\r\n",
+    "status": "OK",
+    "syntax_valid": true,
+    "complete": true,
+    "required_diagnostic_codes": []
+  },
+  {
+    "id": "unsupported-while",
+    "source": "FUNCTION_BLOCK FB\nVAR\n x : BOOL;\nEND_VAR\nWHILE x DO x := FALSE; END_WHILE;\nEND_FUNCTION_BLOCK\n",
+    "status": "UNSUPPORTED",
+    "syntax_valid": true,
+    "complete": false,
+    "required_diagnostic_codes": ["UNSUPPORTED_CONSTRUCT"]
+  },
+  {
+    "id": "duplicate-declaration-incomplete",
+    "source": "FUNCTION_BLOCK FB\nVAR\n x : BOOL;\n x : INT;\nEND_VAR\nEND_FUNCTION_BLOCK\n",
+    "status": "UNSUPPORTED",
+    "syntax_valid": true,
+    "complete": false,
+    "required_diagnostic_codes": ["DUPLICATE_DECLARATION"]
+  },
+  {
+    "id": "reject-function-block-with-crossed-closer",
+    "source": "FUNCTION_BLOCK FB\nEND_FUNCTION\n",
+    "status": "OK",
+    "syntax_valid": false,
+    "complete": true,
+    "required_diagnostic_codes": ["SYNTAX_ERROR"]
+  },
+  {
+    "id": "reject-function-without-return-type",
+    "source": "FUNCTION F\nF := 1;\nEND_FUNCTION\n",
+    "status": "OK",
+    "syntax_valid": false,
+    "complete": true,
+    "required_diagnostic_codes": ["SYNTAX_ERROR"]
+  },
+  {
+    "id": "reject-function-call-inside-expression",
+    "source": "FUNCTION_BLOCK FB\nx := F(y);\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": false,
+    "complete": true,
+    "required_diagnostic_codes": ["SYNTAX_ERROR"]
+  },
+  {
+    "id": "reject-lowercase-keyword",
+    "source": "function_block FB\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": false,
+    "complete": true,
+    "required_diagnostic_codes": ["SYNTAX_ERROR"]
+  },
+  {
+    "id": "reject-unicode-identifier",
+    "source": "FUNCTION_BLOCK FB\nVAR\n café : INT;\nEND_VAR\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": false,
+    "complete": true,
+    "required_diagnostic_codes": ["LEX_ERROR"]
+  },
+  {
+    "id": "reject-exponent-number",
+    "source": "FUNCTION_BLOCK FB\nx := 1.5e3;\nEND_FUNCTION_BLOCK\n",
+    "status": "OK",
+    "syntax_valid": false,
+    "complete": true,
+    "required_diagnostic_codes": ["SYNTAX_ERROR"]
+  }
+]

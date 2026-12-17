@@ -1,6 +1,6 @@
 # Gramática de `scl_subset_v1` — BORRADOR (no aprobado)
 
-**Estado:** borrador derivado del parser implementado en `src/scl.rs`. **No está aprobado por el propietario**; la capacidad que depende de él sigue diferida (§22 del plan). Cambiar el subset exige nueva versión del perfil.
+**Estado:** aprobado explícitamente por el propietario el 2026-12-17 como contrato del parser local. El alcance se limita a este perfil; no afirma compatibilidad semántica Siemens ni habilita TIA o mutaciones. Cambiar la sintaxis después de congelarla exige una nueva versión del perfil.
 
 **Alcance:** análisis sintáctico local y declaraciones/referencias reconocidas. No es validación semántica Siemens, no compila en TIA y no ejecuta código. `syntax_valid=true` solo significa que el parser aceptó la sintaxis reconocida.
 
@@ -92,10 +92,9 @@ Reconocidas por el léxico. Las marcadas *fuera del subset* generan `UNSUPPORTED
 - **En el subset:** `FUNCTION_BLOCK`, `END_FUNCTION_BLOCK`, `FUNCTION`, `END_FUNCTION`, `VAR`, `VAR_INPUT`, `VAR_OUTPUT`, `VAR_IN_OUT`, `VAR_TEMP`, `END_VAR`, `IF`, `THEN`, `ELSIF`, `ELSE`, `END_IF`, `RETURN`, `TRUE`, `FALSE`, `AND`, `OR`, `NOT`, `XOR`, `MOD`.
 - **Fuera del subset:** `WHILE`, `END_WHILE`, `REPEAT`, `UNTIL`, `END_REPEAT`, `FOR`, `TO`, `BY`, `DO`, `END_FOR`, `CASE`, `OF`, `END_CASE`, `GOTO`, `EXIT`, `CONTINUE`, `TYPE`, `END_TYPE`, `STRUCT`, `END_STRUCT`, `PROGRAM`, `END_PROGRAM`, `DATA_BLOCK`, `END_DATA_BLOCK`.
 
-## 6. Pendientes antes de aprobar
+## 6. Fuera del contrato congelado / ampliaciones futuras
 
-1. Confirmar con el propietario que el subset es el correcto para el alcance.
-2. Decidir si las llamadas a función solo como sentencias son suficientes o si se amplía `primary`.
-3. Definir la semántica exacta de identificadores (mayúsculas/minúsculas) frente a SCL de Siemens; hoy son sensibles a mayúsculas.
-4. Revisar con documentación Siemens de la versión objetivo; sin ella no hay compatibilidad afirmada.
-5. Generar golden tests a partir de fuentes aprobadas.
+1. Las llamadas a función dentro de expresiones (`y := F(x);`) quedan fuera; una ampliación requiere otro perfil/versionado.
+2. No se afirma que la sensibilidad a mayúsculas/minúsculas coincida con SCL de Siemens.
+3. La gramática no ha sido contrastada con documentación Siemens de la versión objetivo; no hay compatibilidad Siemens afirmada.
+4. No aceptar sintaxis adicional bajo el mismo `scl_subset_v1` sin revisión y decisión explícita del propietario.

@@ -1071,7 +1071,8 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
   (`process-wrap`), `tracing-subscriber` (`matchers`/`nu-ansi-term`/`sharded-slab`)
   y las features RMCP `client`/`macros`/`schemars`. Logging por `eprintln!` a stderr.
 - Actualización: el límite de envelope 1 MiB ya se aplica en el transporte y se
-  prueba; hashes/rangos CRLF y `request_id` cubiertos. **46 tests** (42 + 4).
+  prueba; hashes/rangos CRLF y `request_id` cubiertos. **47 tests** (42 unitarios,
+  1 golden de gramática, 4 integración).
   clippy y fmt sin avisos; MSRV 1.88 verificada. Fuzzing guiado por cobertura
   (cargo-fuzz) ejecutado: ~533 000 runs sin crashes.
 - Las pruebas remotas quedan fuera: §22 limita la Fase 2 a Linux local y prohíbe
@@ -1084,4 +1085,18 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
 - **Vectores de primitivas AUTH-1** (RFC 8032, FIPS 180-4, RFC 8785): verificados con OpenSSL, hashlib y Node. Un valor alterado falla.
 - **Vectores de formato** `OPENTIA-REQUEST-v1` / `OPENTIA-APPROVAL-v1` con campos sintéticos: no son golden vectors del perfil completo.
 - **Borradores** (no aprobados): gramática `scl_subset_v1` (`docs/phase1/scl-subset-v1-grammar.md`), roles/ACL (`docs/phase1/roles-acl-matrix.md`), journal/restore por método (`docs/phase1/journal-restore-design.md`).
-- **Sigue abierto:** aprobación del propietario de los borradores, golden tests del perfil completo, revisión independiente de Fase 1, y todo lo bloqueado por gates de integración (Fase 0 completa, Windows/TIA/PLCSIM/Talk2m, mutaciones, broker de producción).
+- **Sigue abierto:** aprobación por el propietario de los borradores de roles/ACL y
+  journal/restore, golden tests del perfil completo, revisión independiente de
+  Fase 1 y todo lo bloqueado por gates de integración (Fase 0 completa,
+  Windows/TIA/PLCSIM/Talk2m, mutaciones, broker de producción).
+
+### Aprobación explícita de la gramática local (2026-12-17)
+
+- El propietario aprobó `scl_subset_v1` como contrato del parser local tal como
+  está descrito en `docs/phase1/scl-subset-v1-grammar.md`: llamadas `F(x);` solo
+  como sentencias, identificadores sensibles a mayúsculas/minúsculas y sin
+  afirmación de semántica/compatibilidad Siemens. El perfil queda congelado; una
+  ampliación sintáctica requiere nueva versión y aprobación.
+- Se añadieron 15 golden cases en `tests/vectors/scl_subset_v1/golden.json` y un
+  test ejecutor en `tests/scl_grammar_golden.rs`. La gramática aprobada no habilita
+  integración Siemens, mutaciones ni broker de producción.
