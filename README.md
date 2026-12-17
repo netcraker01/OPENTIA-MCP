@@ -46,6 +46,23 @@ semántica Siemens ni compila en TIA Portal.
 
 6. El binario queda en `target\release\opentia-mcp.exe`.
 
+7. Prueba de humo stdio (requiere Python 3 instalado; no requiere red):
+
+   ```powershell
+   python tools\smoke_mcp.py
+   ```
+
+   Resultado esperado: cinco líneas `PASS` y al final `RESULT OK`.
+
+### Qué devolver si algo falla
+
+Para diagnosticar sin enviar secretos ni rutas personales, pega solo:
+
+- `rustc --version` y `cargo --version`.
+- Las últimas 30 líneas de `cargo build --release` si falla la compilación.
+- El resumen de `cargo test` (líneas `test result:`) y los nombres de las pruebas en `FAILED`.
+- La salida completa de `python tools\smoke_mcp.py`.
+
 ## Instalación en Linux / macOS
 
 ```bash
