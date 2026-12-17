@@ -1071,8 +1071,9 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
   (`process-wrap`), `tracing-subscriber` (`matchers`/`nu-ansi-term`/`sharded-slab`)
   y las features RMCP `client`/`macros`/`schemars`. Logging por `eprintln!` a stderr.
 - Actualización: el límite de envelope 1 MiB ya se aplica en el transporte y se
-  prueba; hashes/rangos CRLF y `request_id` cubiertos. **40 tests** (36 + 4).
-  Sin clippy/fmt/fuzz offline.
+  prueba; hashes/rangos CRLF y `request_id` cubiertos. **43 tests** (39 + 4).
+  clippy y fmt sin avisos; MSRV 1.88 verificada. Pendiente: fuzzing guiado por
+  cobertura (cargo-fuzz).
 - Las pruebas remotas quedan fuera: §22 limita la Fase 2 a Linux local y prohíbe
   red real; no se ejecutan en otros hosts.
 - Sin cambios de alcance: sigue read-only, sin mutaciones, sin red, sin Siemens.

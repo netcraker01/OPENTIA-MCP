@@ -117,7 +117,7 @@ cargo build --offline
 cargo test  --offline
 ```
 
-Resultado local: **40 tests pasan** (36 unitarios + 4 de integración stdio).
+Resultado local: **43 tests pasan** (39 unitarios + 4 de integración stdio).
 Los tests de integración lanzan el binario real, hablan JSON-RPC por pipes y
 comprueban que `stdout` es JSON-RPC puro, que solo se anuncian las dos
 herramientas, el mapeo de `isError`, el manejo de contenido no confiable y que
@@ -134,9 +134,10 @@ Cubiertos en esta iteración:
 
 ## 6. Gates y limitaciones pendientes (no implementados)
 
-- **Límite de envelope (1 MiB)**: aplicado y probado (ver §5). Hueco menor: una
-  línea descartada no deja rastro en `stderr` (el transporte de RMCP la descarta
-  en silencio); se pospone como mejora de observabilidad sin afectar la seguridad.
+- **Límite de envelope (1 MiB)**: aplicado y probado (ver §5). El descarte queda
+  registrado en `stderr` con `envelope_oversize discarded limit_bytes=1048576`,
+  sin el contenido de la línea. Lo emite `src/watch.rs`, un observador de solo
+  lectura sobre stdin; el descarte real sigue siendo de rmcp.
 - **Golden vectors de `OPENTIA-AUTH-1`**, gramática exacta de `scl_subset_v1`,
   roles/ACL, journal/restore por método, golden tests, re-review independiente y
   re-auditoría del watchdog: diferidos/bloqueados por Fase 1 (§22).
@@ -151,9 +152,9 @@ Cubiertos en esta iteración:
 - **Bug encontrado y corregido** por la prueba aleatoria: un error sintáctico en
   EOF producía un rango que terminaba en `len + 1`. Ahora los diagnósticos de EOF
   no llevan rango.
-- **MSRV**: `rust-version = "1.88"` declarado; compilado y probado solo con
-  rustc 1.100. `is_multiple_of` requiere 1.87 o superior, así que no contradice
-  la versión declarada, pero no verificado con 1.88 exacto.
+- **MSRV verificada**: `rust-version = "1.88"`. Compilado y probado con rustc
+  1.88.0 (`cargo +1.88 test --offline`): 43 pruebas pasan, sin cambios de código.
+  Además de la versión mínima, el código también se probó con rustc 1.100.
 - El parser local **no** afirma compilación TIA ni validación semántica Siemens;
   `syntax_valid=true` solo significa que el parser aceptó la sintaxis reconocida.
 

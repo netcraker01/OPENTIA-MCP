@@ -8,6 +8,7 @@ use rmcp::{transport::stdio, ServiceExt};
 
 use opentia_mcp::limits::MAX_ENVELOPE_BYTES;
 use opentia_mcp::server::OpentiaServer;
+use opentia_mcp::watch::OversizeWatch;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -16,6 +17,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Límite de envelope del contrato (1 MiB) aplicado en el transporte: una
     // línea JSON-RPC que lo exceda se descarta sin acumularla en memoria.
     let (stdin, stdout) = stdio();
+    // El observador solo registra en stderr (sin contenido); el descarte lo hace rmcp.
+    let stdin = OversizeWatch::new(stdin, MAX_ENVELOPE_BYTES);
     let transport = AsyncRwTransport::new(stdin, stdout).with_max_line_length(MAX_ENVELOPE_BYTES);
     let service = OpentiaServer::new().serve(transport).await?;
     let waiting = service.waiting();

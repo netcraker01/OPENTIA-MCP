@@ -5,7 +5,7 @@
 use std::process::Stdio;
 
 use serde_json::{json, Value};
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command};
 
 const SRC: &str = "FUNCTION_BLOCK FB\nVAR\n x : BOOL;\nEND_VAR\n x := TRUE;\nEND_FUNCTION_BLOCK\n";
@@ -14,7 +14,7 @@ struct Client {
     child: Child,
     stdin: ChildStdin,
     reader: BufReader<ChildStdout>,
-    _stderr: ChildStderr,
+    stderr: ChildStderr,
     next_id: i64,
 }
 
@@ -41,7 +41,7 @@ impl Client {
             child,
             stdin,
             reader: BufReader::new(stdout),
-            _stderr: stderr,
+            stderr,
             next_id: 0,
         }
     }
@@ -168,6 +168,19 @@ async fn oversized_envelope_is_dropped_and_server_stays_alive() {
     assert_eq!(
         res["id"], 2,
         "la respuesta válida debe corresponder a su propio id"
+    );
+
+    // El descarte queda registrado en stderr, sin contenido de la línea.
+    c.child.kill().await.unwrap();
+    let mut err = String::new();
+    c.stderr.read_to_string(&mut err).await.unwrap();
+    assert!(
+        err.contains("envelope_oversize discarded limit_bytes=1048576"),
+        "stderr sin evento de descarte: {err}"
+    );
+    assert!(
+        !err.contains("AAAAAAAAAA"),
+        "stderr no debe contener el contenido"
     );
 }
 

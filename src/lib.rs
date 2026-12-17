@@ -12,6 +12,7 @@ pub mod limits;
 pub mod model;
 pub mod scl;
 pub mod server;
+pub mod watch;
 
 pub use engine::{Engine, EngineOutput, Rejection};
 pub use model::{AnalyzeArgs, Profile, ValidateArgs};
