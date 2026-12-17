@@ -1,6 +1,6 @@
-# Journal y restore por método — diseño — BORRADOR (no aprobado)
+# Journal y restore por método — DISEÑO DOCUMENTAL APROBADO
 
-**Estado:** borrador refinado para revisión; **no aprobado**. **No habilita mutaciones.** La persistencia real, el nonce y el worker no están implementados. Fuentes: `rpc-contract.md` §§4–6, `mcp-tools.md` (recuperación), `requirements-matrix.md`, `security-and-authority.md` §5 y `PLAN_MCP_RUST_TIA_PORTAL.md` §§8–9.
+**Estado:** el propietario aprobó el 2026-12-17 congelar esta propuesta como diseño documental. La revisión independiente y los gates técnicos siguen pendientes. **No habilita mutaciones.** La persistencia real, el nonce y el worker no están implementados. Fuentes: `rpc-contract.md` §§4–6, `mcp-tools.md` (recuperación), `requirements-matrix.md`, `security-and-authority.md` §5 y `PLAN_MCP_RUST_TIA_PORTAL.md` §§8–9.
 
 ## 1. Principios
 
@@ -80,9 +80,9 @@ La matriz de pruebas debe inyectar fallo en cada frontera de escritura/efecto, c
 5. Resultado externo completo, ausente, parcial y no observable para cada método; resultado `UNKNOWN` debe bloquear y persistir.
 6. Cambios externos de target/revisión/valor antes y durante la operación; restauración/compensación solo con autorización nueva.
 
-## 8. Decisiones y aprobación pendientes
+## 8. Decisiones técnicas y gates pendientes
 
-1. Propietario y revisión independiente: aceptar/modificar este diseño; sigue sin aprobar y no implementa persistencia/worker.
+1. Revisión independiente de este diseño; los cambios sustantivos requieren nueva revisión y aprobación del propietario. La aprobación documental actual no implementa persistencia ni worker.
 2. Elegir almacenamiento durable con commit verificable, integridad, ACL, backup, retención y auditoría (el plan §9 deja la tecnología abierta).
 3. Definir terminalidad, recursos bloqueados, exclusión, fencing y reconciliación **por método**, incluyendo evidencia consultable real.
 4. Definir protección/restauración exacta de objetos y límites de compensación por método; los procedimientos de la tabla son candidatos sujetos a prueba, no instrucciones operativas.

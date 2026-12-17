@@ -13,7 +13,7 @@
 - `agent-v1.proto` — schema conceptual/versionado del servicio read-only Windows Agent; borrador, sin stubs.
 - `requirements-matrix.md` — trazabilidad de requisitos, permisos, pruebas y evidencia.
 - `scl-subset-v1-grammar.md` — gramática del parser SCL local, aprobada por el propietario; no equivale a gramática/semántica Siemens.
-- `roles-acl-matrix.md` y `journal-restore-design.md` — borradores todavía pendientes de aprobación.
+- `roles-acl-matrix.md` y `journal-restore-design.md` — diseños documentales aprobados por el propietario el 2026-12-17; revisión independiente y gates técnicos pendientes. No habilitan ACL productivas ni mutaciones.
 
 Las autorizaciones del propietario registradas en el plan v1.8.0–v1.8.2 permitieron preparar borradores Fase 1 y la prueba local, aislada y sintética del broker de §21. La enmienda v1.9.0 (§22) aprueba Fase 1 y autoriza código Fase 2 **solo offline**. No autoriza conexión/integración Windows/Siemens, mutaciones, broker de producción ni red real. Cualquier capacidad no confirmada permanece `TBD`/bloqueada; PLC físico sigue prohibido.
 

@@ -1,6 +1,6 @@
-# Roles y ACL — matriz principal → método → recurso — BORRADOR (no aprobado)
+# Roles y ACL — matriz principal → método → recurso — DISEÑO DOCUMENTAL APROBADO
 
-**Estado:** borrador refinado para revisión; **no aprobado**. Los nombres de rol no son nombres de protocolo y **no conceden derechos**. La matriz se aprueba solo por el propietario y tras revisión independiente. Fuentes: `security-and-authority.md` §3, `rpc-contract.md`, `requirements-matrix.md`, `mcp-tools.md`.
+**Estado:** el propietario aprobó el 2026-12-17 congelar esta propuesta como diseño documental. Los nombres de rol no son nombres de protocolo y **no conceden derechos**. La revisión independiente y los gates técnicos siguen pendientes. Esta aprobación no implementa ACL, no altera permisos y no habilita integración ni mutaciones. Fuentes: `security-and-authority.md` §3, `rpc-contract.md`, `requirements-matrix.md`, `mcp-tools.md`.
 
 **Regla base:** todo acceso remoto va autenticado (mTLS) y autorizado por principal, método y recurso, incluido el solo lectura. No hay health anónimo. Las filas siguientes son permisos propuestos, no grants vigentes. No existe herencia implícita de permisos («superior»); `owner` no es bypass. Todas las mutaciones están deshabilitadas por defecto.
 
@@ -70,11 +70,11 @@ Ningún principal, ni siquiera `owner`, habilita mutaciones por esta matriz. La 
 - **No demostrado:** ACL y custodia reales en Windows, políticas de despliegue, rotación y revocación de claves, y pruebas de no autoaprobación en el sistema real.
 - Si el modelo comparte identidad SO con el operador y no se impone separación técnica, las mutaciones permanecen **deshabilitadas**.
 
-## 6. Pendientes para aprobar
+## 6. Pendientes para revisión independiente y cualquier habilitación
 
-1. Propietario: aprobar o modificar nombres, permisos y denegaciones §§1–5.
+1. Revisión independiente de §§1–5; cambios sustantivos requieren nueva revisión y aprobación del propietario.
 2. Responsable de seguridad: mapear identidades/certificados concretos a permisos y definir asignación, revocación y auditoría.
 3. Decidir si se propaga identidad de usuario final o si el Agent autoriza únicamente la cuenta de servicio; definir cómo evitar que el modelo amplíe su autoridad.
 4. Definir alcance exacto de recurso/campo, visibilidad de operaciones compartidas, límites numéricos, paginación, frecuencia y retención de logs.
 5. Pruebas negativas de ACL en la plataforma objetivo (no solo convención), incluyendo principal no autorizado, recurso oculto, certificado revocado, cambio de asignación y no autoaprobación.
-6. Revisión independiente antes de cerrar Fase 1. Hasta entonces, el borrador no cambia permisos existentes ni levanta gates.
+6. Hasta completar estos puntos y gates específicos, este diseño no cambia permisos existentes ni habilita acceso productivo.

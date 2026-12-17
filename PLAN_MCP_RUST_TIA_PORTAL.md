@@ -1054,7 +1054,7 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
 **Fecha:** 2026-12-17  
 **Aprobación explícita recibida:** el propietario aprueba Fase 1 y autoriza iniciar la implementación **offline** de Fase 2. Se confirma la interpretación de que los temas abiertos de Fase 1 quedan tratados como capacidades **diferidas/bloqueadas**, no como aprobaciones implícitas.
 
-- Fase 1 queda aceptada con los entregables documentales producidos. Los puntos pendientes (subset/gramática exacta de `scl_subset_v1`, golden vectors de `OPENTIA-AUTH-1`, roles/ACL, journal/restore por método, golden tests, revisión independiente adicional y re-auditoría del watchdog) se registran como capacidades diferidas o bloqueadas que impiden únicamente la capacidad afectada.
+- Fase 1 queda aceptada con los entregables documentales producidos. Los puntos pendientes en esa fecha (subset/gramática exacta de `scl_subset_v1`, golden vectors de `OPENTIA-AUTH-1`, diseños de roles/ACL y journal/restore, golden tests, revisión independiente adicional y re-auditoría del watchdog) se registran como capacidades diferidas o bloqueadas que impiden únicamente la capacidad afectada. Las aprobaciones documentales posteriores se registran abajo y no levantan sus gates técnicos.
 - Se autoriza código de Fase 2 **exclusivamente offline** en Linux: núcleo MCP stdio, mocks/fixtures locales, logging saneado en stderr y tests locales. Las herramientas ejecutables del MVP se limitan a `validate_scl` y `analyze_program` según `mcp-schema.md`; `analyze_program` puede excluirse del primer build si su subset/IR no está congelado.
 - El servidor arranca en modo global `read-only`. Todas las mutaciones siguen deshabilitadas; PLC físico y endpoints arbitrarios permanecen prohibidos de forma no configurable. No se implementa broker, RPC Windows, mTLS, journal de mutación ni aprobación humana en esta fase.
 - **No se contacta** Windows, TIA Portal, Openness, PLCSIM, Talk2m ni red real. La versión/API de RMCP se fija con documentación actual antes de escribir código; la versión del proto y la de TIA siguen sin confirmar.
@@ -1084,9 +1084,13 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
 - **Re-auditoría del watchdog:** revisor independiente, **APROBADO CON OBSERVACIONES**, sin high ni med. Las dos observaciones low se corrigieron (sesión propia del servidor interno con limpieza por grupo; aviso de temporales en el fallo) y `tools/phase1_broker_proof.py` volvió a pasar con código 0 sin residuos.
 - **Vectores de primitivas AUTH-1** (RFC 8032, FIPS 180-4, RFC 8785): verificados con OpenSSL, hashlib y Node. Un valor alterado falla.
 - **Vectores de formato** `OPENTIA-REQUEST-v1` / `OPENTIA-APPROVAL-v1` con campos sintéticos: no son golden vectors del perfil completo.
-- **Borradores** (no aprobados): gramática `scl_subset_v1` (`docs/phase1/scl-subset-v1-grammar.md`), roles/ACL (`docs/phase1/roles-acl-matrix.md`), journal/restore por método (`docs/phase1/journal-restore-design.md`).
-- **Sigue abierto:** aprobación por el propietario de los borradores de roles/ACL y
-  journal/restore, golden tests del perfil completo, revisión independiente de
+- **Estado actual de documentos:** la gramática `scl_subset_v1`
+  (`docs/phase1/scl-subset-v1-grammar.md`) está aprobada; los diseños de roles/ACL
+  (`docs/phase1/roles-acl-matrix.md`) y journal/restore por método
+  (`docs/phase1/journal-restore-design.md`) están aprobados solo como contratos
+  documentales. No implican implementación, permisos productivos ni autorización
+  de mutaciones.
+- **Sigue abierto:** golden tests del perfil completo, revisión independiente de
   Fase 1 y todo lo bloqueado por gates de integración (Fase 0 completa,
   Windows/TIA/PLCSIM/Talk2m, mutaciones, broker de producción).
 
@@ -1100,3 +1104,13 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
 - Se añadieron 15 golden cases en `tests/vectors/scl_subset_v1/golden.json` y un
   test ejecutor en `tests/scl_grammar_golden.rs`. La gramática aprobada no habilita
   integración Siemens, mutaciones ni broker de producción.
+
+### Aprobación documental de roles/ACL y journal/restore (2026-12-17)
+
+- El propietario aprobó congelar los diseños actuales de
+  `docs/phase1/roles-acl-matrix.md` y `docs/phase1/journal-restore-design.md`
+  como contratos **documentales**.
+- La revisión independiente y los gates técnicos siguen pendientes: no hay ACL
+  productivas, journal durable, nonce/worker implementados ni procedimientos
+  Siemens de restore validados. Esta aprobación no habilita integración,
+  mutaciones ni broker de producción.
