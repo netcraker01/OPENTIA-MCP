@@ -20,9 +20,14 @@
 
 ```
 program      = { block } ;
-block        = ( "FUNCTION_BLOCK" | "FUNCTION" ) ident [ ":" ident ]
+block        = function_block | function ;
+function_block
+             = "FUNCTION_BLOCK" ident
                { var_section | statement }
-               ( "END_FUNCTION_BLOCK" | "END_FUNCTION" ) [ ";" ] ;
+               "END_FUNCTION_BLOCK" [ ";" ] ;
+function     = "FUNCTION" ident ":" ident
+               { var_section | statement }
+               "END_FUNCTION" [ ";" ] ;
 var_section  = ( "VAR" | "VAR_INPUT" | "VAR_OUTPUT" | "VAR_IN_OUT" | "VAR_TEMP" )
                { decl_line } "END_VAR" [ ";" ] ;
 decl_line    = ident { "," ident } ":" ident [ ":=" expr ] ";" ;
@@ -39,6 +44,15 @@ unary        = ( "-" | "NOT" ) unary | primary ;
 primary      = ident selectors | number | string | "TRUE" | "FALSE"
              | "(" expr ")" ;
 ```
+
+`FUNCTION` siempre requiere `: tipo_retorno`; el inicio y cierre de bloque
+deben coincidir (`FUNCTION_BLOCK` con `END_FUNCTION_BLOCK`, `FUNCTION` con
+`END_FUNCTION`). No se admiten cierres cruzados.
+
+Las llamadas `ident(args)` solo se admiten como sentencias completas. No se
+admiten como `primary`: por tanto `F(x);` se reconoce, pero `y := F(x);` da
+`SYNTAX_ERROR`. Los argumentos de una llamada son expresiones, separados por
+comas.
 
 ### Precedencia (de menor a mayor)
 
@@ -69,7 +83,7 @@ Un límite interrumpe el análisis: el resultado no se presenta como completo.
 
 - **Reconocido y ejecutable en el subset:** declaraciones, asignaciones, llamadas, `IF/ELSIF/ELSE`, `RETURN`, expresiones.
 - **Reconocido pero fuera del subset:** se marca `UNSUPPORTED_CONSTRUCT` (advertencia) y `complete=false`. No se ejecuta ni se descarta en silencio.
-- **Error léxico/sintáctico:** diagnóstico con rango (salvo en EOF, que va sin rango) y `syntax_valid=false`. El `status` sigue siendo `OK`.
+- **Error léxico/sintáctico:** diagnóstico con rango (salvo en EOF, que va sin rango) y `syntax_valid=false`. El `status` sigue siendo `OK`; `complete` describe cobertura, no validez de la fuente.
 
 ## 5. Palabras clave
 
@@ -81,7 +95,7 @@ Reconocidas por el léxico. Las marcadas *fuera del subset* generan `UNSUPPORTED
 ## 6. Pendientes antes de aprobar
 
 1. Confirmar con el propietario que el subset es el correcto para el alcance.
-2. Decidir si `FUNCTION` con tipo de retorno y `VAR_IN_OUT` deben entrar al subset.
+2. Decidir si las llamadas a función solo como sentencias son suficientes o si se amplía `primary`.
 3. Definir la semántica exacta de identificadores (mayúsculas/minúsculas) frente a SCL de Siemens; hoy son sensibles a mayúsculas.
 4. Revisar con documentación Siemens de la versión objetivo; sin ella no hay compatibilidad afirmada.
 5. Generar golden tests a partir de fuentes aprobadas.

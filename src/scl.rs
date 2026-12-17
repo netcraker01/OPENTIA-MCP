@@ -1152,6 +1152,39 @@ END_FUNCTION_BLOCK
     }
 
     #[test]
+    fn function_block_requires_matching_closer() {
+        let r = scan("FUNCTION_BLOCK FB\nEND_FUNCTION\n");
+        assert!(!r.syntax_valid);
+        assert!(r.diagnostics.iter().any(|d| d.code == "SYNTAX_ERROR"));
+    }
+
+    #[test]
+    fn function_requires_return_type() {
+        let valid = scan("FUNCTION F : INT\nF := 1;\nEND_FUNCTION\n");
+        assert!(valid.syntax_valid, "{:?}", valid.diagnostics);
+
+        let missing_type = scan("FUNCTION F\nF := 1;\nEND_FUNCTION\n");
+        assert!(!missing_type.syntax_valid);
+    }
+
+    #[test]
+    fn function_calls_are_statements_not_expression_primaries() {
+        let statement_call = scan("FUNCTION_BLOCK FB\nF(x);\nEND_FUNCTION_BLOCK\n");
+        assert!(
+            statement_call.syntax_valid,
+            "{:?}",
+            statement_call.diagnostics
+        );
+
+        let expression_call = scan("FUNCTION_BLOCK FB\nx := F(y);\nEND_FUNCTION_BLOCK\n");
+        assert!(!expression_call.syntax_valid);
+        assert!(expression_call
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "SYNTAX_ERROR"));
+    }
+
+    #[test]
     fn lexical_error_on_unicode_identifier() {
         let r = scan("FUNCTION_BLOCK FB\nVAR\n café : INT;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
         assert!(!r.syntax_valid);
