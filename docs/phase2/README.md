@@ -145,10 +145,14 @@ Cubiertos en esta iteración:
   licencias, VM, mutaciones y broker de producción siguen bloqueados y requieren
   gates y autorización específicos.
 - **Calidad**: `cargo fmt --check` y `cargo clippy --all-targets` sin avisos.
-  Pruebas aleatorias deterministas (LCG) sobre el parser: 4 000 entradas de
-  tokens y 3 000 de bloques estructurados en la suite; una corrida manual de
-  400 000 entradas sin pánicos. Esto **no** sustituye fuzzing guiado por
-  cobertura (`cargo-fuzz`), que queda pendiente. Sin medición de rendimiento.
+- **Fuzzing guiado por cobertura** (`cargo-fuzz`, nightly, ASan): objetivo
+  `fuzz/fuzz_targets/fuzz_target_1.rs` sobre `scan` y sobre `Engine::run` de ambas
+  herramientas. Corrida acumulada de ~533 000 ejecuciones (300 s + 600 s, con
+  corpus), 1 538 ramas de cobertura, **sin crashes, timeouts ni artefactos**.
+  Ejecutar: `cargo +nightly fuzz run fuzz_target_1 -- -max_total_time=600`.
+  Sin medición de rendimiento.
+- **Pruebas aleatorias deterministas** (LCG) del parser en la suite: 4 000 entradas
+  de tokens y 3 000 de bloques estructurados, con invariantes de rango UTF-8.
 - **Bug encontrado y corregido** por la prueba aleatoria: un error sintáctico en
   EOF producía un rango que terminaba en `len + 1`. Ahora los diagnósticos de EOF
   no llevan rango.

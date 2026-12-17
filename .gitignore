@@ -11,3 +11,8 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# cargo-fuzz: corpus y artefactos locales (los casos que fallen se reportan aparte)
+/fuzz/artifacts/
+/fuzz/corpus/
+/fuzz/target/

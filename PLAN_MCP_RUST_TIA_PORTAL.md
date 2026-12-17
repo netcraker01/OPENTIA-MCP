@@ -1072,8 +1072,8 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
   y las features RMCP `client`/`macros`/`schemars`. Logging por `eprintln!` a stderr.
 - Actualización: el límite de envelope 1 MiB ya se aplica en el transporte y se
   prueba; hashes/rangos CRLF y `request_id` cubiertos. **43 tests** (39 + 4).
-  clippy y fmt sin avisos; MSRV 1.88 verificada. Pendiente: fuzzing guiado por
-  cobertura (cargo-fuzz).
+  clippy y fmt sin avisos; MSRV 1.88 verificada. Fuzzing guiado por cobertura
+  (cargo-fuzz) ejecutado: ~533 000 runs sin crashes.
 - Las pruebas remotas quedan fuera: §22 limita la Fase 2 a Linux local y prohíbe
   red real; no se ejecutan en otros hosts.
 - Sin cambios de alcance: sigue read-only, sin mutaciones, sin red, sin Siemens.
