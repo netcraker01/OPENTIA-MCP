@@ -1,0 +1,13 @@
+# Artefactos de compilación
+/target/
+
+# Salidas locales de pruebas y herramientas
+/tmp/
+*.log
+*.tmp
+
+# Editores y sistema
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

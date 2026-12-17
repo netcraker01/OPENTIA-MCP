@@ -1,0 +1,292 @@
+// BORRADOR DOCUMENTAL — no generar stubs ni conectar a Windows.
+// Propuesta de contrato gRPC/Protocol Buffers para RPC iniciales read-only.
+// Sintaxis aceptada por protoc 36.1 durante revisión documental; requiere
+// revisión/aprobación Fase 1 y validación de stubs/interoperabilidad posterior.
+syntax = "proto3";
+
+package opentia.agent.v1;
+
+option csharp_namespace = "OpenTIA.Agent.V1";
+
+// Autenticación mTLS, autorización principal/método/recurso, límites y
+// aislamiento pertenecen a la capa de servicio/Agent; no se confían al request.
+service WindowsAgent {
+  rpc Health(HealthRequest) returns (HealthResponse);
+  rpc EnvironmentPreflight(EnvironmentPreflightRequest) returns (EnvironmentPreflightResponse);
+  rpc GetInstalledVersions(GetInstalledVersionsRequest) returns (GetInstalledVersionsResponse);
+  rpc GetAgentCapabilities(GetAgentCapabilitiesRequest) returns (GetAgentCapabilitiesResponse);
+  rpc GetTiaStatus(GetTiaStatusRequest) returns (GetTiaStatusResponse);
+  rpc ListOpenProjects(ListOpenProjectsRequest) returns (ListOpenProjectsResponse);
+  rpc ListPlcSimInstances(ListPlcSimInstancesRequest) returns (ListPlcSimInstancesResponse);
+  rpc GetOperationStatus(GetOperationStatusRequest) returns (GetOperationStatusResponse);
+  rpc GetLogs(GetLogsRequest) returns (GetLogsResponse);
+}
+
+enum ResultCode {
+  RESULT_CODE_UNSPECIFIED = 0;
+  RESULT_CODE_OK = 1;
+  RESULT_CODE_REJECTED = 2;
+  RESULT_CODE_FAILED = 3;
+  RESULT_CODE_TIMEOUT = 4;
+  RESULT_CODE_IN_PROGRESS = 5;
+  RESULT_CODE_UNKNOWN = 6;
+}
+
+enum ErrorClass {
+  ERROR_CLASS_UNSPECIFIED = 0;
+  ERROR_CLASS_INVALID_ARGUMENT = 1;
+  ERROR_CLASS_UNAUTHENTICATED = 2;
+  ERROR_CLASS_PERMISSION_DENIED = 3;
+  ERROR_CLASS_NOT_FOUND_OR_HIDDEN = 4;
+  ERROR_CLASS_INVALID_STATE = 5;
+  ERROR_CLASS_UNSUPPORTED = 6;
+  ERROR_CLASS_LIMIT_EXCEEDED = 7;
+  ERROR_CLASS_DEADLINE_EXCEEDED = 8;
+  ERROR_CLASS_DEPENDENCY_UNAVAILABLE = 9;
+  ERROR_CLASS_CONFLICT = 10;
+  ERROR_CLASS_INTERNAL = 11;
+}
+
+enum Confirmation {
+  CONFIRMATION_UNSPECIFIED = 0;
+  CONFIRMATION_SUPPORTED = 1;
+  CONFIRMATION_UNSUPPORTED = 2;
+  CONFIRMATION_UNCONFIRMED = 3;
+}
+
+enum Availability {
+  AVAILABILITY_UNSPECIFIED = 0;
+  AVAILABILITY_AVAILABLE = 1;
+  AVAILABILITY_UNAVAILABLE = 2;
+  AVAILABILITY_UNCONFIRMED = 3;
+}
+
+enum ObservationCompleteness {
+  OBSERVATION_COMPLETENESS_UNSPECIFIED = 0;
+  OBSERVATION_COMPLETENESS_COMPLETE = 1;
+  OBSERVATION_COMPLETENESS_PARTIAL = 2;
+  OBSERVATION_COMPLETENESS_NOT_OBSERVED = 3;
+}
+
+enum AgentState {
+  AGENT_STATE_UNSPECIFIED = 0;
+  AGENT_STATE_READY = 1;
+  AGENT_STATE_DEGRADED = 2;
+  AGENT_STATE_STOPPING = 3;
+}
+
+enum TiaProcessState {
+  TIA_PROCESS_STATE_UNSPECIFIED = 0;
+  TIA_PROCESS_STATE_RUNNING = 1;
+  TIA_PROCESS_STATE_NOT_RUNNING = 2;
+  TIA_PROCESS_STATE_STATE_UNKNOWN = 3;
+}
+
+enum OperationState {
+  OPERATION_STATE_UNSPECIFIED = 0;
+  OPERATION_STATE_RECEIVED = 1;
+  OPERATION_STATE_AUTHORIZED = 2;
+  OPERATION_STATE_PREPARED = 3;
+  OPERATION_STATE_EFFECT_STARTED = 4;
+  OPERATION_STATE_VERIFYING = 5;
+  OPERATION_STATE_SUCCEEDED = 6;
+  OPERATION_STATE_SUCCEEDED_RECONCILED = 7;
+  OPERATION_STATE_FAILED = 8;
+  OPERATION_STATE_ABORTED_BEFORE_DISPATCH = 9;
+  OPERATION_STATE_UNKNOWN = 10;
+}
+
+enum SessionState {
+  SESSION_STATE_UNSPECIFIED = 0;
+  SESSION_STATE_DISCONNECTED = 1;
+  SESSION_STATE_PREFLIGHT = 2;
+  SESSION_STATE_CONNECTED = 3;
+  SESSION_STATE_PROJECT_ATTACHED = 4;
+  SESSION_STATE_SIMULATION_READY = 5;
+  SESSION_STATE_BUSY = 6;
+  SESSION_STATE_RECOVERING = 7;
+  SESSION_STATE_FAILED = 8;
+}
+
+message RequestMeta {
+  // Required by contract; application validates non-empty UUID/string form.
+  string request_id = 1;
+  // Required by contract; stable across calls that belong to one user action.
+  string correlation_id = 2;
+  // Protocol major/minor accepted by the client. Both must be present in v1.
+  // Transport deadline is gRPC call metadata, not this message: default 10s,
+  // maximum 30s; absent/over-limit behavior is specified in rpc-contract.md.
+  optional uint32 protocol_major = 3;
+  optional uint32 protocol_minor = 4;
+}
+
+message ResponseMeta {
+  string request_id = 1;
+  string correlation_id = 2;
+  optional uint32 protocol_major = 3;
+  optional uint32 protocol_minor = 4;
+  ResultCode result = 5;
+  SessionState session_state = 6;
+  // RFC 3339 UTC string in this draft; consider google.protobuf.Timestamp
+  // only after toolchain/runtime decision and interoperability tests.
+  optional string observed_at_utc = 7;
+  repeated string warnings = 8;
+  optional string error_code = 9;
+  optional string sanitized_message = 10;
+  optional bool is_mutating = 11; // MUST be present and false for this service.
+  optional string target_kind = 12;
+  optional bool simulation_only = 13; // Agent-observed policy, not client claim.
+  // MUST be set on every response. PARTIAL/NOT_OBSERVED require a reason.
+  ObservationCompleteness completeness = 14;
+  optional string incomplete_reason_code = 15;
+  ErrorClass error_class = 16;
+  // Present only if retrying the same read request is known to be safe.
+  optional bool retryable = 17;
+}
+
+message Evidence {
+  string name = 1;
+  Confirmation status = 2;
+  optional string source = 3;
+  optional string sanitized_detail = 4;
+  optional string observed_at_utc = 5;
+}
+
+message HealthRequest { RequestMeta meta = 1; }
+message HealthResponse {
+  ResponseMeta meta = 1;
+  AgentState agent_state = 2;
+}
+
+message EnvironmentPreflightRequest {
+  RequestMeta meta = 1;
+  repeated string check_ids = 2; // Closed allowlist; never commands/paths.
+}
+message EnvironmentPreflightResponse {
+  ResponseMeta meta = 1;
+  repeated Evidence checks = 2;
+}
+
+message GetInstalledVersionsRequest {
+  RequestMeta meta = 1;
+  repeated string component_ids = 2; // Closed allowlist; empty means authorized set.
+}
+message ComponentVersion {
+  string component_id = 1;
+  Confirmation status = 2;
+  optional string product_name = 3;
+  optional string version = 4;
+  optional string build = 5;
+  optional string evidence_source = 6;
+}
+message GetInstalledVersionsResponse {
+  ResponseMeta meta = 1;
+  repeated ComponentVersion components = 2;
+}
+
+message GetAgentCapabilitiesRequest { RequestMeta meta = 1; }
+message Capability {
+  string capability_id = 1;
+  Availability availability = 2;
+  optional string reason_code = 3;
+  optional string sanitized_reason = 4;
+  optional string observed_at_utc = 5;
+}
+message GetAgentCapabilitiesResponse {
+  ResponseMeta meta = 1;
+  repeated Capability capabilities = 2;
+}
+
+message GetTiaStatusRequest {
+  RequestMeta meta = 1;
+  optional string authorized_instance_id = 2;
+  // If absent, return aggregate status only; MUST NOT choose an implicit
+  // process/project. If present, authorize exact opaque ID before lookup.
+}
+message GetTiaStatusResponse {
+  ResponseMeta meta = 1;
+  // Absent if the requested instance is not visible/authorized. No implicit
+  // selection: an absent request instance yields aggregate status only.
+  optional TiaProcessState process_state = 2;
+  optional string instance_id = 3; // Opaque and authorized.
+  optional string product_version = 4;
+}
+
+message PageRequest {
+  RequestMeta meta = 1;
+  optional uint32 page_size = 2;
+  optional string page_token = 3; // Opaque, principal/filter/method-bound.
+}
+message ProjectSummary {
+  string project_id = 1; // Opaque; path omitted unless separately authorized.
+  optional string display_name = 2;
+  Confirmation revision_status = 3;
+  optional string revision = 4;
+}
+message ListOpenProjectsRequest {
+  PageRequest page = 1;
+  optional string display_name_prefix = 2; // Filter after authorization.
+}
+message ListOpenProjectsResponse {
+  ResponseMeta meta = 1;
+  repeated ProjectSummary projects = 2;
+  optional string next_page_token = 3;
+}
+
+message PlcSimInstanceSummary {
+  string instance_id = 1; // Opaque; name alone does not establish simulation.
+  Confirmation identity_status = 2;
+  optional string state = 3;
+  optional string provider = 4;
+  optional string version = 5;
+  optional string identity_evidence_source = 6;
+  optional string observed_at_utc = 7;
+}
+message ListPlcSimInstancesRequest {
+  PageRequest page = 1;
+  optional string instance_name_prefix = 2; // Does not prove simulation identity.
+}
+message ListPlcSimInstancesResponse {
+  ResponseMeta meta = 1;
+  repeated PlcSimInstanceSummary instances = 2;
+  optional string next_page_token = 3;
+}
+
+message GetOperationStatusRequest {
+  RequestMeta meta = 1;
+  string operation_id = 2; // Required; existing durable operation only.
+}
+message GetOperationStatusResponse {
+  ResponseMeta meta = 1;
+  optional string operation_id = 2;
+  optional OperationState state = 3;
+  optional string sanitized_result = 4;
+  repeated Evidence evidence = 5;
+  optional string updated_at_utc = 6;
+  optional string completed_at_utc = 7;
+}
+
+message GetLogsRequest {
+  PageRequest page = 1;
+  // Either provide both bounds (UTC, inclusive start/exclusive end, <=24 h)
+  // or neither (server-defined last 15 minutes). A single bound is rejected.
+  optional string since_utc = 2;
+  optional string until_utc = 3;
+  repeated string severity = 4; // Closed enum-like allowlist validated by Agent.
+  optional string operation_id = 5;
+}
+message LogEntry {
+  string timestamp_utc = 1;
+  string severity = 2;
+  string event_code = 3;
+  optional string correlation_id = 4;
+  optional string sanitized_message = 5;
+}
+message GetLogsResponse {
+  ResponseMeta meta = 1;
+  repeated LogEntry entries = 2;
+  optional string next_page_token = 3;
+  // True if one or more entry messages were shortened after redaction;
+  // stream/page completeness is solely ResponseMeta.completeness.
+  bool truncated = 4;
+}

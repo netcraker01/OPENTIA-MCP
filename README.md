@@ -1,0 +1,106 @@
+# OPENTIA-MCP
+
+Servidor MCP local en Rust para análisis SCL acotado (Fase 2, offline).
+
+> **Alcance actual:** solo lectura y solo offline. Expone dos herramientas:
+> `validate_scl` y `analyze_program`. No contacta TIA Portal, Openness, PLCSIM,
+> Talk2m, PLCs ni red. No implementa mutaciones. Autorización y límites en
+> `PLAN_MCP_RUST_TIA_PORTAL.md` (§22) y `docs/phase2/README.md`.
+
+El análisis es un parser local del subconjunto `scl_subset_v1`. **No** valida
+semántica Siemens ni compila en TIA Portal.
+
+## Requisitos
+
+- Rust **1.88 o superior** (`rust-version` en `Cargo.toml`).
+- Linux, macOS o Windows 10/11.
+
+## Instalación en Windows
+
+1. Instala **Visual Studio Build Tools** con la carga de trabajo
+   *Desarrollo para el escritorio con C++* (necesaria para el enlazador MSVC).
+2. Instala Rust con `rustup`: descarga `rustup-init.exe` desde <https://rustup.rs>
+   y acepta la opción por defecto (`stable`).
+3. Abre una terminal nueva y comprueba la versión:
+
+   ```powershell
+   rustc --version
+   cargo --version
+   ```
+
+4. Clona el repositorio:
+
+   ```powershell
+   git clone https://github.com/netcraker01/OPENTIA-MCP.git
+   cd OPENTIA-MCP
+   ```
+
+5. Compila y ejecuta las pruebas (la primera vez descarga dependencias de crates.io):
+
+   ```powershell
+   cargo build --release
+   cargo test
+   ```
+
+   Resultado esperado: 38 pruebas en verde (34 unitarias + 4 de integración stdio).
+
+6. El binario queda en `target\release\opentia-mcp.exe`.
+
+## Instalación en Linux / macOS
+
+```bash
+git clone https://github.com/netcraker01/OPENTIA-MCP.git
+cd OPENTIA-MCP
+cargo build --release
+cargo test
+```
+
+## Conectar un cliente MCP
+
+El servidor habla MCP por **stdio**: el cliente lanza el binario como subproceso.
+Ejemplo de configuración (ajusta la ruta):
+
+```json
+{
+  "mcpServers": {
+    "opentia": {
+      "command": "C:\\ruta\\a\\OPENTIA-MCP\\target\\release\\opentia-mcp.exe"
+    }
+  }
+}
+```
+
+Reglas del transporte:
+
+- `stdout` lleva solo protocolo MCP. Los logs van a `stderr`.
+- Un envelope JSON-RPC mayor de 1 MiB se descarta sin respuesta.
+- La fuente SCL y sus comentarios se tratan como datos no confiables.
+
+## Herramientas
+
+| Herramienta | Entrada | Uso |
+|---|---|---|
+| `validate_scl` | `source` (texto SCL literal), `profile: "scl_subset_v1"`, `request_id` opcional | Sintaxis del subconjunto, diagnósticos localizados por bytes UTF-8 |
+| `analyze_program` | Igual | Declaraciones, referencias y referencias no resueltas |
+
+Límites principales: fuente 256 KiB, 20 000 líneas, 16 KiB por línea,
+profundidad 128, 2 s por llamada, 1 llamada activa sin cola.
+
+## Estructura
+
+```
+src/            núcleo: límites, modelo, parser SCL, motor, servidor MCP, main
+tests/          pruebas de integración stdio (lanzan el binario real)
+docs/phase1/    contratos, seguridad y decisiones de la Fase 1
+docs/phase2/    implementación y límites de la Fase 2
+tools/          prueba sintética del broker (Python, sin red)
+PLAN_MCP_RUST_TIA_PORTAL.md   plan maestro y registro de decisiones
+PREFLIGHT_FASE0.md            inventario de la Fase 0 (parcial)
+```
+
+## Estado
+
+- Fase 1 (documental): aprobada con capacidades diferidas/bloqueadas.
+- Fase 2 (offline): implementada y verificada localmente.
+- Pendiente: integración con Windows/TIA/PLCSIM, mutaciones, broker de
+  producción, golden vectors de AUTH-1, re-review independiente. Ver el plan.
