@@ -8,8 +8,8 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
 use crate::limits::{
-    MAX_ARGS_BYTES, MAX_COLLECTION_ITEMS, MAX_DIAGNOSTICS, MAX_IDENTIFIER_BYTES,
-    MAX_SOURCE_BYTES, SCHEMA_VERSION,
+    MAX_ARGS_BYTES, MAX_COLLECTION_ITEMS, MAX_DIAGNOSTICS, MAX_IDENTIFIER_BYTES, MAX_SOURCE_BYTES,
+    SCHEMA_VERSION,
 };
 use crate::model::{AnalyzeArgs, Diagnostic, Profile, Status};
 use crate::scl::{self, ScanResult};
@@ -125,12 +125,13 @@ impl Engine {
         &self,
         status: Status,
         request_id: Option<String>,
-        profile: Option<&'static str>,
         source: Option<Value>,
         coverage: Option<Value>,
         diagnostics: Vec<Diagnostic>,
         truncated: bool,
     ) -> Value {
+        // El único perfil soportado es `scl_subset_v1` (enum cerrado).
+        let profile = Some(Profile::SclSubsetV1.as_str());
         let diags: Vec<Value> = diagnostics
             .into_iter()
             .take(MAX_DIAGNOSTICS)
@@ -202,7 +203,6 @@ impl Engine {
         let mut out = self.common(
             status,
             request_id,
-            Some(args.profile.as_str()),
             Some(source),
             Some(coverage),
             scan.diagnostics,
@@ -236,7 +236,6 @@ impl Engine {
         let mut out = self.common(
             status,
             request_id,
-            Some(args.profile.as_str()),
             Some(source),
             Some(coverage),
             scan.diagnostics,
@@ -347,7 +346,10 @@ fn collection<T: serde::Serialize>(items: &[T], max: usize, scan_complete: bool)
     meta.insert("returned_count".into(), json!(values.len()));
     meta.insert("observed_count".into(), json!(observed));
     meta.insert("scan_complete".into(), json!(scan_complete));
-    meta.insert("truncated".into(), json!(observed > returned || !scan_complete));
+    meta.insert(
+        "truncated".into(),
+        json!(observed > returned || !scan_complete),
+    );
     json!({ "items": values, "meta": meta })
 }
 
@@ -379,7 +381,10 @@ mod tests {
         assert_eq!(out.json["status"], "OK");
         assert_eq!(out.json["syntax_valid"], true);
         assert_eq!(out.json["semantic_validation"], "NOT_PERFORMED");
-        assert_eq!(out.json["source"]["bytes"].as_u64().unwrap(), FB.len() as u64);
+        assert_eq!(
+            out.json["source"]["bytes"].as_u64().unwrap(),
+            FB.len() as u64
+        );
     }
 
     #[test]
@@ -389,7 +394,10 @@ mod tests {
         assert!(!out.is_error);
         assert_eq!(out.json["status"], "OK");
         assert_eq!(out.json["syntax_valid"], false);
-        assert!(out.json["diagnostics"][0]["code"].as_str().unwrap().len() > 0);
+        assert!(!out.json["diagnostics"][0]["code"]
+            .as_str()
+            .unwrap()
+            .is_empty());
     }
 
     #[test]
@@ -455,7 +463,10 @@ mod tests {
         let b = e.run("validate_scl", Some(&args(&crlf)));
         // Mismo contenido lógico, bytes distintos: hashes y tamaños distintos.
         assert_ne!(a.json["source"]["sha256"], b.json["source"]["sha256"]);
-        assert_eq!(b.json["source"]["bytes"].as_u64().unwrap(), crlf.len() as u64);
+        assert_eq!(
+            b.json["source"]["bytes"].as_u64().unwrap(),
+            crlf.len() as u64
+        );
         assert_eq!(a.json["source"]["bytes"].as_u64().unwrap(), lf.len() as u64);
     }
 
@@ -505,14 +516,18 @@ mod tests {
         let e = Engine::new();
         let out = e.run(
             "analyze_program",
-            Some(&args("FUNCTION_BLOCK FB\nVAR\n x : BOOL;\nEND_VAR\n x := 1;\nEND_FUNCTION_BLOCK\n")),
+            Some(&args(
+                "FUNCTION_BLOCK FB\nVAR\n x : BOOL;\nEND_VAR\n x := 1;\nEND_FUNCTION_BLOCK\n",
+            )),
         );
         assert!(!out.is_error);
         assert_eq!(out.json["status"], "OK");
-        assert!(out.json["declarations"]["meta"]["returned_count"]
-            .as_u64()
-            .unwrap()
-            <= 500);
+        assert!(
+            out.json["declarations"]["meta"]["returned_count"]
+                .as_u64()
+                .unwrap()
+                <= 500
+        );
         assert_eq!(out.json["declarations"]["meta"]["scan_complete"], true);
         assert_eq!(out.json["metrics"]["scan_complete"], true);
     }

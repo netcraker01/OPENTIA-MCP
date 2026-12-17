@@ -42,7 +42,7 @@ semántica Siemens ni compila en TIA Portal.
    cargo test
    ```
 
-   Resultado esperado: 38 pruebas en verde (34 unitarias + 4 de integración stdio).
+   Resultado esperado: 40 pruebas en verde (36 unitarias + 4 de integración stdio).
 
 6. El binario queda en `target\release\opentia-mcp.exe`.
 

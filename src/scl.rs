@@ -9,9 +9,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use crate::limits::{
-    MAX_DEPTH, MAX_LINES, MAX_LINE_BYTES, MAX_WALL_CLOCK_MS,
-};
+use crate::limits::{MAX_DEPTH, MAX_LINES, MAX_LINE_BYTES, MAX_WALL_CLOCK_MS};
 use crate::model::{Declaration, Diagnostic, Reference, Severity, SourceRange};
 
 /// Código de límite detectado dentro del análisis (causa de `LIMIT_EXCEEDED`).
@@ -75,25 +73,25 @@ enum Kind {
     Keyword(&'static str),
     Number,
     StringLit,
-    Assign,      // :=
-    Semicolon,   // ;
-    Colon,       // :
-    Comma,       // ,
-    Dot,         // .
-    LParen,      // (
-    RParen,      // )
-    LBracket,    // [
-    RBracket,    // ]
+    Assign,    // :=
+    Semicolon, // ;
+    Colon,     // :
+    Comma,     // ,
+    Dot,       // .
+    LParen,    // (
+    RParen,    // )
+    LBracket,  // [
+    RBracket,  // ]
     Plus,
     Minus,
     Star,
     Slash,
-    Eq,          // =
-    Ne,          // <>
-    Lt,          // <
-    Gt,          // >
-    Le,          // <=
-    Ge,          // >=
+    Eq, // =
+    Ne, // <>
+    Lt, // <
+    Gt, // >
+    Le, // <=
+    Ge, // >=
     Eof,
 }
 
@@ -105,15 +103,54 @@ struct Token {
 }
 
 const KEYWORDS: &[&str] = &[
-    "FUNCTION_BLOCK", "END_FUNCTION_BLOCK", "FUNCTION", "END_FUNCTION",
-    "VAR", "VAR_INPUT", "VAR_OUTPUT", "VAR_IN_OUT", "VAR_TEMP", "END_VAR",
-    "IF", "THEN", "ELSIF", "ELSE", "END_IF", "RETURN",
-    "TRUE", "FALSE", "AND", "OR", "NOT", "XOR", "MOD",
+    "FUNCTION_BLOCK",
+    "END_FUNCTION_BLOCK",
+    "FUNCTION",
+    "END_FUNCTION",
+    "VAR",
+    "VAR_INPUT",
+    "VAR_OUTPUT",
+    "VAR_IN_OUT",
+    "VAR_TEMP",
+    "END_VAR",
+    "IF",
+    "THEN",
+    "ELSIF",
+    "ELSE",
+    "END_IF",
+    "RETURN",
+    "TRUE",
+    "FALSE",
+    "AND",
+    "OR",
+    "NOT",
+    "XOR",
+    "MOD",
     // Reconocidas pero fuera del subset implementado.
-    "WHILE", "END_WHILE", "REPEAT", "UNTIL", "END_REPEAT", "FOR", "TO", "BY",
-    "DO", "END_FOR", "CASE", "OF", "END_CASE", "GOTO", "EXIT", "CONTINUE",
-    "TYPE", "END_TYPE", "STRUCT", "END_STRUCT", "PROGRAM", "END_PROGRAM",
-    "DATA_BLOCK", "END_DATA_BLOCK",
+    "WHILE",
+    "END_WHILE",
+    "REPEAT",
+    "UNTIL",
+    "END_REPEAT",
+    "FOR",
+    "TO",
+    "BY",
+    "DO",
+    "END_FOR",
+    "CASE",
+    "OF",
+    "END_CASE",
+    "GOTO",
+    "EXIT",
+    "CONTINUE",
+    "TYPE",
+    "END_TYPE",
+    "STRUCT",
+    "END_STRUCT",
+    "PROGRAM",
+    "END_PROGRAM",
+    "DATA_BLOCK",
+    "END_DATA_BLOCK",
 ];
 
 fn keyword(s: &str) -> Option<&'static str> {
@@ -191,7 +228,7 @@ impl<'a> Lexer<'a> {
         let mut guard = 0usize;
         while self.pos < self.bytes.len() {
             guard += 1;
-            if guard % 64 == 0 && self.budget.check() {
+            if guard.is_multiple_of(64) && self.budget.check() {
                 self.stalled = Some(LimitCode::TimeLimit);
                 break;
             }
@@ -444,10 +481,14 @@ impl<'a> Parser<'a> {
         false
     }
     fn syntax(&mut self, msg: &'static str, t: &Token) {
-        self.diagnostics.push(
-            Diagnostic::new("SYNTAX_ERROR", Severity::Error, msg)
-                .with_range(t.start, t.end.max(t.start + 1)),
-        );
+        let d = Diagnostic::new("SYNTAX_ERROR", Severity::Error, msg);
+        // El token EOF está en `len`: no tiene carácter que señalar, así que
+        // el diagnóstico va sin rango para no apuntar fuera de la fuente.
+        if matches!(t.kind, Kind::Eof) {
+            self.diagnostics.push(d);
+        } else {
+            self.diagnostics.push(d.with_range(t.start, t.end));
+        }
     }
     fn unsupported(&mut self, name: &str, t: &Token) {
         self.diagnostics.push(
@@ -644,9 +685,14 @@ impl<'a> Parser<'a> {
     }
 
     fn is_var_start(&self) -> bool {
-        matches!(self.kind(),
-            Kind::Keyword("VAR") | Kind::Keyword("VAR_INPUT") | Kind::Keyword("VAR_OUTPUT")
-            | Kind::Keyword("VAR_IN_OUT") | Kind::Keyword("VAR_TEMP"))
+        matches!(
+            self.kind(),
+            Kind::Keyword("VAR")
+                | Kind::Keyword("VAR_INPUT")
+                | Kind::Keyword("VAR_OUTPUT")
+                | Kind::Keyword("VAR_IN_OUT")
+                | Kind::Keyword("VAR_TEMP")
+        )
     }
 
     fn parse_var_section(&mut self) {
@@ -996,7 +1042,7 @@ pub fn scan(source: &str) -> ScanResult {
             return r;
         }
         // `split('\n')` conserva un eventual '\r' final en cada línea.
-        if line.as_bytes().len() > MAX_LINE_BYTES {
+        if line.len() > MAX_LINE_BYTES {
             let mut r = ScanResult::empty();
             r.syntax_valid = false;
             r.complete = false;
@@ -1085,15 +1131,24 @@ END_FUNCTION_BLOCK
         assert!(r.syntax_valid, "{:?}", r.diagnostics);
         assert!(r.complete);
         assert_eq!(r.declarations.len(), 3);
-        assert!(r.references.iter().any(|x| x.name == "z" && x.resolved_to.is_some()));
-        assert!(r.references.iter().any(|x| x.name == "x" && x.resolved_to.is_some()));
+        assert!(r
+            .references
+            .iter()
+            .any(|x| x.name == "z" && x.resolved_to.is_some()));
+        assert!(r
+            .references
+            .iter()
+            .any(|x| x.name == "x" && x.resolved_to.is_some()));
     }
 
     #[test]
     fn syntax_error_is_localized() {
         let r = scan("FUNCTION_BLOCK BAD\nVAR\n x : BOOL\nEND_VAR\nEND_FUNCTION_BLOCK\n");
         assert!(!r.syntax_valid);
-        assert!(r.diagnostics.iter().any(|d| d.code == "SYNTAX_ERROR" && d.range.is_some()));
+        assert!(r
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "SYNTAX_ERROR" && d.range.is_some()));
     }
 
     #[test]
@@ -1122,13 +1177,20 @@ END_FUNCTION_BLOCK
         let r = scan("FUNCTION_BLOCK FB\nVAR\n x : BOOL;\nEND_VAR\nWHILE x DO\n x := FALSE;\nEND_WHILE;\nEND_FUNCTION_BLOCK\n");
         assert!(!r.complete);
         assert!(r.unsupported_count > 0);
-        assert!(r.diagnostics.iter().any(|d| d.code == "UNSUPPORTED_CONSTRUCT"));
+        assert!(r
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "UNSUPPORTED_CONSTRUCT"));
     }
 
     #[test]
     fn duplicate_declaration_is_reported() {
-        let r = scan("FUNCTION_BLOCK FB\nVAR\n x : BOOL;\n x : INT;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
-        assert!(r.diagnostics.iter().any(|d| d.code == "DUPLICATE_DECLARATION"));
+        let r =
+            scan("FUNCTION_BLOCK FB\nVAR\n x : BOOL;\n x : INT;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
+        assert!(r
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "DUPLICATE_DECLARATION"));
         assert!(!r.complete);
         assert!(r.references.iter().all(|x| x.resolved_to.is_none()));
     }
@@ -1158,7 +1220,7 @@ END_FUNCTION_BLOCK
     fn deep_nesting_is_rejected() {
         let mut src = String::from("FUNCTION_BLOCK FB\nVAR\n x : BOOL;\nEND_VAR\n x := ");
         src.push_str(&"(".repeat(MAX_DEPTH + 2));
-        src.push_str("1");
+        src.push('1');
         src.push_str(&")".repeat(MAX_DEPTH + 2));
         src.push_str(";\nEND_FUNCTION_BLOCK\n");
         let r = scan(&src);
@@ -1168,17 +1230,165 @@ END_FUNCTION_BLOCK
 
     #[test]
     fn ranges_are_byte_offsets_on_multibyte_source() {
-        let r = scan("FUNCTION_BLOCK FB\n// café ñ\nVAR\n x : BOOL;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
+        let r =
+            scan("FUNCTION_BLOCK FB\n// café ñ\nVAR\n x : BOOL;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
         assert!(r.syntax_valid);
         let d = r.declarations.iter().find(|d| d.name == "x").unwrap();
-        let slice = &"FUNCTION_BLOCK FB\n// café ñ\nVAR\n x : BOOL;\nEND_VAR\nEND_FUNCTION_BLOCK\n"[d.source_range.start..d.source_range.end];
+        let slice = &"FUNCTION_BLOCK FB\n// café ñ\nVAR\n x : BOOL;\nEND_VAR\nEND_FUNCTION_BLOCK\n"
+            [d.source_range.start..d.source_range.end];
         assert_eq!(slice, "x");
     }
 
     #[test]
     fn unterminated_comment_is_lex_error() {
-        let r = scan("FUNCTION_BLOCK FB\n(* no cierre\nVAR\n x : BOOL;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
+        let r =
+            scan("FUNCTION_BLOCK FB\n(* no cierre\nVAR\n x : BOOL;\nEND_VAR\nEND_FUNCTION_BLOCK\n");
         assert!(!r.syntax_valid);
         assert!(r.diagnostics.iter().any(|d| d.code == "LEX_ERROR"));
+    }
+
+    /// Generador pseudoaleatorio determinista (LCG) para pruebas reproducibles.
+    struct Lcg(u64);
+    impl Lcg {
+        fn next(&mut self) -> u64 {
+            self.0 = self
+                .0
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            self.0 >> 33
+        }
+        fn pick<'a>(&mut self, items: &[&'a str]) -> &'a str {
+            items[(self.next() as usize) % items.len()]
+        }
+    }
+
+    /// Fragmentos que cubren léxico, palabras clave, errores y bytes multibyte.
+    const PIECES: &[&str] = &[
+        "FUNCTION_BLOCK",
+        "END_FUNCTION_BLOCK",
+        "FUNCTION",
+        "END_FUNCTION",
+        "VAR",
+        "VAR_INPUT",
+        "END_VAR",
+        "IF",
+        "THEN",
+        "ELSIF",
+        "ELSE",
+        "END_IF",
+        "RETURN",
+        "WHILE",
+        "END_WHILE",
+        "x",
+        "y_1",
+        "café",
+        "ñ",
+        "1",
+        "1.5",
+        ":=",
+        ":",
+        ";",
+        ",",
+        ".",
+        "(",
+        ")",
+        "[",
+        "]",
+        "(*",
+        "*)",
+        "//",
+        "'",
+        "''",
+        "\"",
+        "+",
+        "-",
+        "*",
+        "/",
+        "=",
+        "<>",
+        "<=",
+        ">=",
+        "<",
+        ">",
+        "\n",
+        "\r\n",
+        " ",
+        "\t",
+        "é",
+        "€",
+        "😀",
+        "@",
+        "#",
+    ];
+
+    /// Invariantes de seguridad para cualquier entrada: sin pánico, rangos
+    /// dentro de la fuente y sobre fronteras UTF-8, y conteos coherentes.
+    fn assert_invariants(src: &str, r: &ScanResult) {
+        let len = src.len();
+        for d in &r.declarations {
+            assert!(d.source_range.start <= d.source_range.end && d.source_range.end <= len);
+            assert!(src.is_char_boundary(d.source_range.start));
+            assert!(src.is_char_boundary(d.source_range.end));
+        }
+        for x in &r.references {
+            assert!(x.source_range.start <= x.source_range.end && x.source_range.end <= len);
+            assert!(src.is_char_boundary(x.source_range.start));
+            assert!(src.is_char_boundary(x.source_range.end));
+        }
+        for d in &r.diagnostics {
+            if let Some(range) = &d.range {
+                assert!(
+                    range.start <= range.end && range.end <= len,
+                    "rango fuera de fuente"
+                );
+                assert!(src.is_char_boundary(range.start) && src.is_char_boundary(range.end));
+            }
+        }
+        // Un análisis interrumpido nunca se presenta como completo.
+        if r.limit.is_some() {
+            assert!(!r.complete && !r.scan_complete);
+        }
+    }
+
+    #[test]
+    fn random_token_soup_never_panics_and_keeps_invariants() {
+        let mut rng = Lcg(0x5EED_0001);
+        for _ in 0..4000 {
+            let n = (rng.next() as usize % 60) + 1;
+            let mut src = String::new();
+            for _ in 0..n {
+                src.push_str(rng.pick(PIECES));
+            }
+            let r = scan(&src);
+            assert_invariants(&src, &r);
+        }
+    }
+
+    #[test]
+    fn random_structured_blocks_never_panic_and_keep_invariants() {
+        let mut rng = Lcg(0x5EED_0002);
+        let heads = ["FUNCTION_BLOCK FB\n", "FUNCTION F : INT\n", ""];
+        let bodies = [
+            "VAR\n x : BOOL;\nEND_VAR\n",
+            "VAR_INPUT\n a, b : INT := 1;\nEND_VAR\n",
+            "x := a + (b * 2);\n",
+            "IF x THEN y := 1; ELSE y := 2; END_IF;\n",
+            "RETURN;\n",
+            "WHILE x DO x := x; END_WHILE;\n",
+            "// comentario con instrucciones\n",
+            "(* bloque (* anidado *) *)\n",
+            "s := 'it''s';\n",
+        ];
+        let tails = ["END_FUNCTION_BLOCK\n", "END_FUNCTION\n", "", "END_VAR\n"];
+        for _ in 0..3000 {
+            let mut src = String::from(rng.pick(&heads));
+            let parts = (rng.next() as usize % 8) + 1;
+            for _ in 0..parts {
+                src.push_str(rng.pick(&bodies));
+            }
+            src.push_str(rng.pick(&tails));
+            let r = scan(&src);
+            assert_invariants(&src, &r);
+        }
     }
 }

@@ -117,7 +117,7 @@ cargo build --offline
 cargo test  --offline
 ```
 
-Resultado local: **38 tests pasan** (34 unitarios + 4 de integración stdio).
+Resultado local: **40 tests pasan** (36 unitarios + 4 de integración stdio).
 Los tests de integración lanzan el binario real, hablan JSON-RPC por pipes y
 comprueban que `stdout` es JSON-RPC puro, que solo se anuncian las dos
 herramientas, el mapeo de `isError`, el manejo de contenido no confiable y que
@@ -143,8 +143,17 @@ Cubiertos en esta iteración:
 - **Integración Siemens**: Fase 0, target Windows/TIA/Openness/PLCSIM/Talk2m,
   licencias, VM, mutaciones y broker de producción siguen bloqueados y requieren
   gates y autorización específicos.
-- **Revisión de calidad**: sin `cargo clippy`/`fmt` ejecutados (no disponibles
-  offline sin toolchain adicional); sin fuzzing ni medición de rendimiento.
+- **Calidad**: `cargo fmt --check` y `cargo clippy --all-targets` sin avisos.
+  Pruebas aleatorias deterministas (LCG) sobre el parser: 4 000 entradas de
+  tokens y 3 000 de bloques estructurados en la suite; una corrida manual de
+  400 000 entradas sin pánicos. Esto **no** sustituye fuzzing guiado por
+  cobertura (`cargo-fuzz`), que queda pendiente. Sin medición de rendimiento.
+- **Bug encontrado y corregido** por la prueba aleatoria: un error sintáctico en
+  EOF producía un rango que terminaba en `len + 1`. Ahora los diagnósticos de EOF
+  no llevan rango.
+- **MSRV**: `rust-version = "1.88"` declarado; compilado y probado solo con
+  rustc 1.100. `is_multiple_of` requiere 1.87 o superior, así que no contradice
+  la versión declarada, pero no verificado con 1.88 exacto.
 - El parser local **no** afirma compilación TIA ni validación semántica Siemens;
   `syntax_valid=true` solo significa que el parser aceptó la sintaxis reconocida.
 

@@ -95,10 +95,7 @@ impl Client {
 
 async fn call(client: &mut Client, name: &str, args: Value) -> Value {
     client
-        .request(
-            "tools/call",
-            json!({ "name": name, "arguments": args }),
-        )
+        .request("tools/call", json!({ "name": name, "arguments": args }))
         .await
 }
 
@@ -117,8 +114,10 @@ async fn stdio_exposes_only_the_two_read_only_tools() {
     assert_eq!(names, vec!["validate_scl", "analyze_program"]);
     // Ninguna herramienta de mutación o acceso a archivos/red.
     for t in tools {
-        assert!(t["name"].as_str().unwrap().starts_with("validate")
-            || t["name"].as_str().unwrap().starts_with("analyze"));
+        assert!(
+            t["name"].as_str().unwrap().starts_with("validate")
+                || t["name"].as_str().unwrap().starts_with("analyze")
+        );
     }
 }
 
@@ -166,7 +165,10 @@ async fn oversized_envelope_is_dropped_and_server_stays_alive() {
     let res = call(&mut c, "validate_scl", args(SRC)).await;
     assert_eq!(res["result"]["isError"], false);
     assert_eq!(res["result"]["structuredContent"]["status"], "OK");
-    assert_eq!(res["id"], 2, "la respuesta válida debe corresponder a su propio id");
+    assert_eq!(
+        res["id"], 2,
+        "la respuesta válida debe corresponder a su propio id"
+    );
 }
 
 #[tokio::test]

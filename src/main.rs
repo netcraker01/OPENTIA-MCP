@@ -4,7 +4,7 @@
 //! contienen la fuente SCL ni identificadores de solicitud.
 
 use rmcp::transport::async_rw::AsyncRwTransport;
-use rmcp::{ServiceExt, transport::stdio};
+use rmcp::{transport::stdio, ServiceExt};
 use tokio::signal;
 
 use opentia_mcp::limits::MAX_ENVELOPE_BYTES;
