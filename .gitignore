@@ -16,3 +16,7 @@ Thumbs.db
 /fuzz/artifacts/
 /fuzz/corpus/
 /fuzz/target/
+
+# Python bytecode
+__pycache__/
+*.pyc
