@@ -1077,3 +1077,11 @@ Las revisiones recibidas son revisiones documentales independientes. Ninguna val
 - Las pruebas remotas quedan fuera: §22 limita la Fase 2 a Linux local y prohíbe
   red real; no se ejecutan en otros hosts.
 - Sin cambios de alcance: sigue read-only, sin mutaciones, sin red, sin Siemens.
+
+### Cierre de pendientes ejecutables (2026-12-17)
+
+- **Re-auditoría del watchdog:** revisor independiente, **APROBADO CON OBSERVACIONES**, sin high ni med. Las dos observaciones low se corrigieron (sesión propia del servidor interno con limpieza por grupo; aviso de temporales en el fallo) y `tools/phase1_broker_proof.py` volvió a pasar con código 0 sin residuos.
+- **Vectores de primitivas AUTH-1** (RFC 8032, FIPS 180-4, RFC 8785): verificados con OpenSSL, hashlib y Node. Un valor alterado falla.
+- **Vectores de formato** `OPENTIA-REQUEST-v1` / `OPENTIA-APPROVAL-v1` con campos sintéticos: no son golden vectors del perfil completo.
+- **Borradores** (no aprobados): gramática `scl_subset_v1` (`docs/phase1/scl-subset-v1-grammar.md`), roles/ACL (`docs/phase1/roles-acl-matrix.md`), journal/restore por método (`docs/phase1/journal-restore-design.md`).
+- **Sigue abierto:** aprobación del propietario de los borradores, golden tests del perfil completo, revisión independiente de Fase 1, y todo lo bloqueado por gates de integración (Fase 0 completa, Windows/TIA/PLCSIM/Talk2m, mutaciones, broker de producción).

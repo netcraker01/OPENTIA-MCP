@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "status": "vectores de formato del perfil candidato; campos SINTÉTICOS (el perfil no fija campos por método). Valores calculados con JCS(Node) + SHA-256(hashlib/OpenSSL) y Ed25519(OpenSSL/Node) con acuerdo entre implementaciones.",
+    "key_note": "Semilla pública de RFC 8032 TEST 1; no es un secreto del proyecto y no debe usarse en ningún despliegue."
+  },
+  "request": {
+    "input_json": "{\"_synthetic\":true,\"profile\":\"OPENTIA-AUTH-1-candidate\",\"method\":\"SYNTHETIC_METHOD\",\"operation_id\":\"op-synthetic-0001\",\"requester\":\"synthetic-requester\",\"resources\":[\"synthetic/resource-a\"],\"artifacts\":[],\"artifact_hash\":null,\"issued_at_utc\":\"2026-12-17T10:00:00Z\",\"expires_at_utc\":\"2026-12-17T10:02:00Z\",\"nonce_hex\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "expected_canonical": "{\"_synthetic\":true,\"artifact_hash\":null,\"artifacts\":[],\"expires_at_utc\":\"2026-12-17T10:02:00Z\",\"issued_at_utc\":\"2026-12-17T10:00:00Z\",\"method\":\"SYNTHETIC_METHOD\",\"nonce_hex\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"operation_id\":\"op-synthetic-0001\",\"profile\":\"OPENTIA-AUTH-1-candidate\",\"requester\":\"synthetic-requester\",\"resources\":[\"synthetic/resource-a\"]}",
+    "prefix_ascii": "OPENTIA-REQUEST-v1",
+    "expected_sha256_hex": "657c536041652e494f8ed8952a24c1125549998f866eb0b9334d5f832fb32005"
+  },
+  "approval": {
+    "input_json": "{\"request_sha256\":\"657c536041652e494f8ed8952a24c1125549998f866eb0b9334d5f832fb32005\",\"decision\":\"SYNTHETIC_APPROVE\",\"broker\":\"synthetic-broker\",\"nonce_hex\":\"1111111111111111111111111111111111111111111111111111111111111111\"}",
+    "expected_canonical": "{\"broker\":\"synthetic-broker\",\"decision\":\"SYNTHETIC_APPROVE\",\"nonce_hex\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"request_sha256\":\"657c536041652e494f8ed8952a24c1125549998f866eb0b9334d5f832fb32005\"}",
+    "prefix_ascii": "OPENTIA-APPROVAL-v1",
+    "seed_hex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+    "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "expected_signature_hex": "8692609fca6cccb1cfe7b63b1dcd31f38556fb971a46f9296b9b97594d9560247cf39b92e46fcb2d0284c0bd29e626f1d4ab4e5f1ccf60aa51d8c155123eb506"
+  }
+}

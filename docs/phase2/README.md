@@ -138,9 +138,30 @@ Cubiertos en esta iteración:
   registrado en `stderr` con `envelope_oversize discarded limit_bytes=1048576`,
   sin el contenido de la línea. Lo emite `src/watch.rs`, un observador de solo
   lectura sobre stdin; el descarte real sigue siendo de rmcp.
-- **Golden vectors de `OPENTIA-AUTH-1`**, gramática exacta de `scl_subset_v1`,
-  roles/ACL, journal/restore por método, golden tests, re-review independiente y
-  re-auditoría del watchdog: diferidos/bloqueados por Fase 1 (§22).
+- **Vectores de `OPENTIA-AUTH-1`** (`tests/vectors/auth1/`, verificados con dos
+  implementaciones independientes cada uno):
+  - Primitivas RFC 8032 TEST 1–3 (Ed25519) y FIPS 180-4 (SHA-256). `tools/verify_auth1_primitives.py`: 5/5.
+  - JCS RFC 8785 §3.2.2–3.2.3 (orden UTF-16 y serialización de cadenas), con el
+    canonicalizador de referencia en Node. `tools/verify_auth1_jcs.py`: 2/2.
+  - Formato `OPENTIA-REQUEST-v1` / `OPENTIA-APPROVAL-v1` con campos **sintéticos**.
+    `tools/verify_auth1_format.py`: 4/4. Un valor alterado falla.
+  - **No son golden vectors del perfil completo**: faltan campos por método,
+    números (el perfil los rechaza), vectores de Unicode normalizado y casos
+    negativos de expiración/replay. El perfil sigue siendo candidato.
+- **Gramática `scl_subset_v1`**: borrador en `docs/phase1/scl-subset-v1-grammar.md`,
+  pendiente de aprobación del propietario.
+- **Roles y ACL**: borrador en `docs/phase1/roles-acl-matrix.md`, pendiente de
+  aprobación del propietario y de asignación nominal.
+- **Journal y restore por método**: diseño en `docs/phase1/journal-restore-design.md`,
+  pendiente de aprobación. No habilita mutaciones.
+- **Golden tests** del parser y del motor: los de la suite y el fuzzing cubren
+  invariantes, no la gramática aprobada. Los golden tests de la gramática
+  dependen de su aprobación.
+- **Re-auditoría del watchdog**: hecha por revisor independiente (ver
+  `docs/phase1/security-and-authority.md`): **APROBADO CON OBSERVACIONES**, sin
+  high ni med. Las dos observaciones low se corrigieron y el script se volvió a
+  ejecutar con código 0.
+- **Revisión independiente de Fase 1**: pendiente antes de cerrar la fase.
 - **Integración Siemens**: Fase 0, target Windows/TIA/Openness/PLCSIM/Talk2m,
   licencias, VM, mutaciones y broker de producción siguen bloqueados y requieren
   gates y autorización específicos.

@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "purpose": "Vectores de canonicalización JCS (RFC 8785) para el perfil candidato OPENTIA-AUTH-1.",
+    "status": "vectores tomados de RFC 8785 §3.2.2.2 y §3.2.3; verificados con el canonicalizador de referencia de RFC 8785 Apéndice A ejecutado en Node (ECMAScript). El perfil AUTH-1 rechaza floats: el vector de números de RFC 8785 §3.2.2 no se incluye.",
+    "pitfall": "Ordenar claves con sorted() de Python (orden por puntos de código) da un orden distinto al de RFC 8785 para claves astrales frente a U+FB33. El orden correcto es por unidades UTF-16."
+  },
+  "sort_order": {
+    "id": "RFC8785-3.2.3-sort",
+    "input_json": "{\"\\u20ac\": \"Euro Sign\", \"\\r\": \"Carriage Return\", \"\\ufb33\": \"Hebrew Letter Dalet With Dagesh\", \"1\": \"One\", \"\\ud83d\\ude00\": \"Emoji: Grinning Face\", \"\\u0080\": \"Control\", \"\\u00f6\": \"Latin Small Letter O With Diaeresis\"}",
+    "expected_keys_utf16_order": ["\r", "1", "\u0080", "\u00f6", "\u20ac", "\ud83d\ude00", "\ufb33"],
+    "expected_values_order": [
+      "Carriage Return",
+      "One",
+      "Control",
+      "Latin Small Letter O With Diaeresis",
+      "Euro Sign",
+      "Emoji: Grinning Face",
+      "Hebrew Letter Dalet With Dagesh"
+    ]
+  },
+  "string_and_literal_serialization": {
+    "id": "RFC8785-3.2.2-strings-literals",
+    "input_json": "{\"string\": \"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\", \"literals\": [null, true, false]}",
+    "expected_canonical": "{\"literals\":[null,true,false],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}"
+  }
+}

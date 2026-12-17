@@ -264,6 +264,7 @@ server.close()
             ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
+            start_new_session=True,
         )
         try:
             deadline = time.monotonic() + 5
@@ -359,7 +360,11 @@ server.close()
             check(server.wait(timeout=5) == 0, "broker endpoint exits cleanly")
         finally:
             if server.poll() is None:
-                server.kill()
+                # Grupo propio (start_new_session): mata también descendientes.
+                try:
+                    os.killpg(server.pid, signal.SIGKILL)
+                except OSError:
+                    server.kill()
                 server.wait(timeout=5)
     signal.alarm(0)
 
@@ -427,7 +432,10 @@ def main() -> int:
                     "outer watchdog expired; pipes still held by descendants, "
                     "cleanup uncertain (not waited indefinitely)"
                 )
-            fail("outer watchdog expired; process-group termination was best effort")
+            fail(
+                "outer watchdog expired; process-group termination was best effort; "
+                "temporary directories under /tmp may remain (subordinate-owned UIDs)"
+            )
         finally:
             os.close(parent_netns_fd)
     stdout = stdout.decode("utf-8", errors="replace")

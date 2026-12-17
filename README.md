@@ -115,6 +115,7 @@ docs/phase1/    contratos, seguridad y decisiones de la Fase 1
 docs/phase2/    implementación y límites de la Fase 2
 fuzz/           objetivo cargo-fuzz del parser SCL (requiere nightly)
 tools/          prueba sintética del broker (Python, sin red); smoke stdio (.py y .ps1)
+tests/vectors/auth1/  vectores de primitivas y formato de OPENTIA-AUTH-1 (verificados con dos implementaciones)
 PLAN_MCP_RUST_TIA_PORTAL.md   plan maestro y registro de decisiones
 PREFLIGHT_FASE0.md            inventario de la Fase 0 (parcial)
 ```
