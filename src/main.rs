@@ -5,7 +5,6 @@
 
 use rmcp::transport::async_rw::AsyncRwTransport;
 use rmcp::{transport::stdio, ServiceExt};
-use tokio::signal;
 
 use opentia_mcp::limits::MAX_ENVELOPE_BYTES;
 use opentia_mcp::server::OpentiaServer;
@@ -23,6 +22,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     #[cfg(unix)]
     {
+        use tokio::signal;
         tokio::select! {
             res = waiting => {
                 res?;
