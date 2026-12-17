@@ -1,8 +1,8 @@
 # Roles y ACL — matriz principal → método → recurso — BORRADOR (no aprobado)
 
-**Estado:** borrador para revisión. Los nombres de rol no son nombres de protocolo y **no conceden derechos**. La matriz se aprueba solo por el propietario y tras revisión independiente. Fuentes: `security-and-authority.md` §3, `rpc-contract.md`, `requirements-matrix.md`, `mcp-tools.md`.
+**Estado:** borrador refinado para revisión; **no aprobado**. Los nombres de rol no son nombres de protocolo y **no conceden derechos**. La matriz se aprueba solo por el propietario y tras revisión independiente. Fuentes: `security-and-authority.md` §3, `rpc-contract.md`, `requirements-matrix.md`, `mcp-tools.md`.
 
-**Regla base:** todo acceso remoto va autenticado (mTLS) y autorizado por principal, método y recurso, incluido el solo lectura. No hay health anónimo. Todas las mutaciones están deshabilitadas por defecto.
+**Regla base:** todo acceso remoto va autenticado (mTLS) y autorizado por principal, método y recurso, incluido el solo lectura. No hay health anónimo. Las filas siguientes son permisos propuestos, no grants vigentes. No existe herencia implícita de permisos («superior»); `owner` no es bypass. Todas las mutaciones están deshabilitadas por defecto.
 
 ## 1. Principales
 
@@ -18,33 +18,38 @@
 | `recovery-operator` | Operador de recuperación | Ejecutar procedimientos aprobados de reconciliación/fencing/restore con evidencia. |
 | `owner` | Propietario / administrador de confianza | Aprobar políticas, asignar identidades, provisionar claves públicas. La administración no es bypass operativo. |
 
-## 2. Métodos de lectura (primera superficie)
+## 2. Permisos propuestos de lectura (primera superficie)
 
-Acceso según la tabla del plan. Todos requieren `reader` o superior, en recursos autorizados, con límites de tamaño, paginación y redacción.
+La autorización debe resolver una identidad mTLS a permisos explícitos para el método y recurso. El rol por sí solo no amplía el conjunto de recursos. La cuenta `mcp-service` no hereda los permisos del modelo ni del operador; cómo propagar o limitar el usuario final sigue abierto (véase §7). En ausencia de una asignación explícita, se deniega.
 
-| Método | Principales | Recurso | Notas |
+`operation-reader` y `log-reader` en la tabla son etiquetas de permisos acotados, no identidades ni roles globales nuevos.
+
+| Método RPC | Principal/permiso propuesto | Recurso autorizado | Restricción propuesta |
 |---|---|---|---|
-| `Health` | `reader`, `owner` | servicio | Requiere mTLS también (sin anónimo). |
-| `EnvironmentPreflight` | `reader`, `owner` | entorno designado | Sin revelar secretos. |
-| `GetInstalledVersions` | `reader`, `owner` | entorno designado | |
-| `GetAgentCapabilities` | `reader`, `owner` | agente | Capacidades declaradas, no concesiones. |
-| `GetTiaStatus` | `reader`, `owner` | instancia TIA designada | Solo lectura. |
-| `ListOpenProjects` | `reader`, `owner` | instancia TIA designada | Inventario no público. |
-| `ListPlcSimInstances` | `reader`, `owner` | instancias PLCSIM designadas | No sustituye a un target de mutación. |
-| `GetOperationStatus` | `reader`, `requester`, `owner` | solo el `operation_id` propio | ID desconocido o no visible → no revelar existencia. |
-| `GetLogs` | `reader`, `owner` | logs del servicio | Paginados, redactados, dentro de periodo y límite. |
+| `Health` | `reader` | estado del Agent | mTLS obligatorio; no revelar detalles internos no necesarios. |
+| `EnvironmentPreflight` | `reader` | entorno designado | Sin secretos ni datos fuera del alcance concedido. |
+| `GetInstalledVersions` | `reader` | inventario designado | Solo componentes autorizados. |
+| `GetAgentCapabilities` | `reader` | Agent designado | Capacidades declaradas no son concesiones. |
+| `GetTiaStatus` | `reader` | instancia TIA designada | Solo lectura; no adjuntar ni seleccionar procesos. |
+| `ListOpenProjects` | `reader` | instancia TIA designada | Inventario no público; IDs opacos y campos permitidos. |
+| `ListPlcSimInstances` | `reader` | instancias PLCSIM designadas | Enumerar no autoriza control ni mutación. |
+| `GetOperationStatus` | `operation-reader` asignado explícitamente | operación visible para ese principal | No inferir visibilidad por conocer el ID. Principal no autorizado e ID inexistente deben ser indistinguibles. |
+| `GetLogs` | `log-reader` asignado explícitamente | servicio/periodo/categoría permitidos | Paginados, redactados y limitados; no equivale a acceso al sistema de archivos. |
 
-## 3. Métodos de mutación (todos deshabilitados)
+`owner` solo recibe acceso de lectura cuando se le asigna explícitamente el permiso correspondiente. `requester` no recibe acceso general de lectura ni a logs; solo podrá consultar una operación concreta si se le asigna `operation-reader` para ella. No se usa un permiso global «reader o superior».
 
-| Método | Requiere además | Denegación por defecto |
+## 3. Métodos de mutación (sin grants; todos deshabilitados)
+
+| Método | Prerrequisitos futuros mínimos; no constituyen grants | Estado en este perfil |
 |---|---|---|
-| `import_scl` | aprobación ligada a hash y target; proyecto de laboratorio allowlisted | Siempre denegado en esta fase |
-| `compile_project` | revisión aprobada; proyecto/CPU allowlisted | Siempre denegado |
-| `start_simulation` / `stop_simulation` | instancia PLCSIM exacta verificada en Windows | Siempre denegado |
-| `write_sim_signal` | target/tag/rango exactos; aprobación por efecto | Siempre denegado |
-| `restore_snapshot` | no se expone genéricamente | Siempre denegado |
+| `import_scl` | método/target/revisión exactos; protección de objetos afectados; permiso humano de un uso ligado a digest | Denegado |
+| `compile_project` | proyecto/CPU/revisión exactos; registro de cambios/outputs; permiso humano separado | Denegado |
+| `start_simulation` / `stop_simulation` | instancia PLCSIM verificada; estado esperado; permiso humano por operación | Denegado |
+| `write_sim_signal` | instancia/tag/tipo/rango exactos; lectura previa verificable; permiso humano por efecto | Denegado |
+| `run_simulation_scenario` | saga tipada con aprobación, protección y evidencia por paso | Denegado |
+| `restore_snapshot` | contrato distinto para cada objeto; nunca target genérico | No se expone; denegado |
 
-Ningún principal, ni siquiera `owner`, habilita mutaciones por esta matriz. Eso requiere una decisión separada con sus gates (§22).
+Ningún principal, ni siquiera `owner`, habilita mutaciones por esta matriz. La futura elegibilidad de un método requiere gates, pruebas, revisión y decisión separada; la aprobación de política no es aprobación de una operación (§22).
 
 ## 4. Matriz de denegación explícita
 
@@ -67,8 +72,9 @@ Ningún principal, ni siquiera `owner`, habilita mutaciones por esta matriz. Eso
 
 ## 6. Pendientes para aprobar
 
-1. Propietario: aprobar nombres de roles y la matriz §§2–4.
-2. Responsable de seguridad: asignar cuentas nominales y dueños.
-3. Definir límites numéricos por método (tamaños, periodos, frecuencias).
-4. Pruebas negativas de ACL en la plataforma objetivo (no solo convención).
-5. Revisión independiente antes de cerrar Fase 1.
+1. Propietario: aprobar o modificar nombres, permisos y denegaciones §§1–5.
+2. Responsable de seguridad: mapear identidades/certificados concretos a permisos y definir asignación, revocación y auditoría.
+3. Decidir si se propaga identidad de usuario final o si el Agent autoriza únicamente la cuenta de servicio; definir cómo evitar que el modelo amplíe su autoridad.
+4. Definir alcance exacto de recurso/campo, visibilidad de operaciones compartidas, límites numéricos, paginación, frecuencia y retención de logs.
+5. Pruebas negativas de ACL en la plataforma objetivo (no solo convención), incluyendo principal no autorizado, recurso oculto, certificado revocado, cambio de asignación y no autoaprobación.
+6. Revisión independiente antes de cerrar Fase 1. Hasta entonces, el borrador no cambia permisos existentes ni levanta gates.
